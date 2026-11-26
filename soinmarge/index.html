@@ -24,11 +24,11 @@ table{border-collapse:collapse;width:100%;font-size:12px;min-width:640px}td,th{t
 @media(max-width:520px){.metrics{grid-template-columns:1fr}.productGrid{grid-template-columns:1fr}.panel{padding:18px}.topnote{width:100%}main{padding:24px 0 38px}}
 </style></head>
 <body>
-<header><div class="wrap top"><div class="brand"><span class="mark">s.</span>SoinMarge</div><div class="topnote">Prototype fictif · Aucun compte client · Aucun paiement</div></div></header>
+<header><div class="wrap top"><div class="brand"><span class="mark">s.</span>SoinMarge</div><div class="topnote">Démonstration V0.2 · Données fictives · Aucun paiement</div></div></header>
 <main class="wrap">
  <div class="eyebrow">Institut de beauté · coût des soins · consommables</div>
  <h1>Chaque minute et chaque dose<br>comptent dans votre marge.</h1>
- <p class="intro">Cette démonstration montre comment une hausse de coût fournisseur se répercute sur les soins. Modifiez les montants : le calcul est instantané et reste dans votre navigateur.</p>
+ <p class="intro">Modifiez vos prix fournisseurs, vos volumes mensuels et vos stocks fictifs : coûts par soin, prix cible et achats suggérés se recalculent. Tout reste dans votre navigateur.</p>
  <span class="pill">Données 100 % fictives — simulation, pas économie réalisée</span>
  <div class="layout">
  <aside class="panel"><h2>Votre institut fictif</h2><p>Les coûts mensuels de structure incluent les rémunérations. Ne les comptez pas deux fois.</p>
@@ -43,9 +43,11 @@ table{border-collapse:collapse;width:100%;font-size:12px;min-width:640px}td,th{t
  </aside>
  <section>
  <div class="metrics"><div class="metric"><small>Coût structure / h vendable</small><b id="hourly">—</b><span>Selon les heures déclarées</span></div><div class="metric"><small>Contribution mensuelle estimée</small><b id="monthly">—</b><span>Projection non encaissée</span></div><div class="metric"><small>Prestations sous le coût estimé</small><b id="loss">—</b><span>À vérifier avant décision</span></div></div>
- <div class="tablePanel"><div class="tHead"><h2>Rentabilité estimée par soin</h2><small>Charges et consommables répartis</small></div><div class="tableWrap"><table><thead><tr><th>Prestation</th><th>Prix TTC</th><th>Temps total</th><th>Coût produits HT</th><th>Coût complet HT</th><th>Contribution HT</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+ <div class="tablePanel"><div class="tHead"><h2>Rentabilité estimée par soin</h2><small>Charges et consommables répartis</small></div><div class="tableWrap"><table><thead><tr><th>Prestation</th><th>Prix TTC</th><th>Temps total</th><th>Coût produits HT</th><th>Coût complet HT</th><th>Contribution HT</th><th>Prix cible TTC¹</th></tr></thead><tbody id="rows"></tbody></table></div></div>
  <div class="panel products"><h2>Simulez une hausse de prix fournisseur</h2><p>Par exemple, faites passer le gel UV de 21 à 30 € par flacon. Les coûts des soins utilisant ce gel changent immédiatement.</p><div class="productGrid" id="productGrid"></div></div>
  <div class="alert" id="impact" role="status" aria-live="polite">Modifiez un prix fournisseur pour estimer son impact sur les soins.</div>
+ <div class="panel products"><h2>Activité mensuelle et stocks fictifs</h2><p>Changez les volumes ou le stock physique. La version complète propose un tableau de mise à jour groupée et un import CSV avec aperçu avant validation.</p><div class="productGrid" id="volumeGrid"></div><h3 style="font-size:14px;margin-top:20px">Stock mesuré (en unités, pas en colis)</h3><div class="productGrid" id="stockGrid"></div></div>
+ <div class="panel products"><h2>Achats à vérifier</h2><p>La liste se calcule avec le délai de livraison et 30 jours de consommation prévue. Le logiciel ne commande rien automatiquement.</p><div id="purchaseList" aria-live="polite"></div><p>¹ Prix cible correspondant à une contribution estimée de 20 % du prix HT. Aucun tarif réel n'est changé.</p></div>
  </section></div>
 </main>
 <footer class="footer"><div class="wrap"><span>SoinMarge — étude de marché et démonstration, nom provisoire. Aucune promesse d'économies ou de ventes.</span><span>Application complète : accès et stockage distincts, non hébergée sur cette page.</span></div></footer>
@@ -54,11 +56,11 @@ table{border-collapse:collapse;width:100%;font-size:12px;min-width:640px}td,th{t
 const EUR=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
 const $=id=>document.getElementById(id);
 const initial=[
-{id:0,name:'Cire hypoallergénique',price:18,pack:800,unit:'g'},
-{id:1,name:'Crème soin visage',price:36,pack:250,unit:'ml'},
-{id:2,name:'Huile massage',price:25.5,pack:1000,unit:'ml'},
-{id:3,name:'Consommables jetables',price:12.5,pack:100,unit:'pièce'},
-{id:4,name:'Gel UV onglerie',price:21,pack:30,unit:'ml'}
+{id:0,name:'Cire hypoallergénique',price:18,pack:800,unit:'g',stock:450,lead:8,threshold:140},
+{id:1,name:'Crème soin visage',price:36,pack:250,unit:'ml',stock:90,lead:7,threshold:40},
+{id:2,name:'Huile massage',price:25.5,pack:1000,unit:'ml',stock:520,lead:12,threshold:130},
+{id:3,name:'Consommables jetables',price:12.5,pack:100,unit:'pièce',stock:42,lead:5,threshold:15},
+{id:4,name:'Gel UV onglerie',price:21,pack:30,unit:'ml',stock:12,lead:10,threshold:4}
 ];
 const soins=[
 {name:'Épilation jambes complètes',price:34,minutes:40,extra:1,volume:45,recipes:[[0,65],[3,2]]},
@@ -66,15 +68,23 @@ const soins=[
 {name:'Massage relaxant',price:65,minutes:75,extra:1.2,volume:25,recipes:[[2,22],[3,1]]},
 {name:'Pose gel mains',price:49,minutes:85,extra:1.8,volume:32,recipes:[[4,2.3],[3,3]]}
 ];
+const initialVolumes=soins.map(x=>x.volume);
 let products=initial.map(x=>({...x}));
 function renderProductControls(){
  $('productGrid').innerHTML=products.map(p=>'<label class="prod product-label"><strong>'+p.name+'</strong><small>Prix du conditionnement de '+p.pack+' '+p.unit+' (€ HT)</small><input type="number" data-id="'+p.id+'" min="0" max="10000" step="0.10" value="'+p.price+'" aria-label="Prix '+p.name+'"><span id="variation-'+p.id+'">Prix initial : '+EUR.format(initial[p.id].price)+'</span></label>').join('');
  for(const input of document.querySelectorAll('input[data-id]')){
   input.addEventListener('input',()=>{
    const i=Number(input.dataset.id),v=Number(input.value);
-   products[i].price=Number.isFinite(v)&&v>=0?v:0;
-   update();
+   if(input.value===''||!input.checkValidity())return;
+   products[i].price=v;update();
   });
+ }
+}
+function renderActivity(){
+ $('volumeGrid').innerHTML=soins.map((p,i)=>'<label class="prod product-label"><strong>'+p.name+'</strong><small>Soins par mois</small><input type="number" min="0" max="100000" step="1" value="'+p.volume+'" data-volume="'+i+'"></label>').join('');
+ $('stockGrid').innerHTML=products.map(p=>'<label class="prod product-label"><strong>'+p.name+'</strong><small>Stock en '+p.unit+'</small><input type="number" min="0" max="100000000" step="any" value="'+p.stock+'" data-stock="'+p.id+'"></label>').join('');
+ for(const input of document.querySelectorAll('[data-volume],[data-stock]')){
+  input.addEventListener('input',()=>{if(input.value===''||!input.checkValidity())return;const v=Number(input.value);if(input.hasAttribute('data-volume'))soins[Number(input.dataset.volume)].volume=v;else products[Number(input.dataset.stock)].stock=v;update();});
  }
 }
 function update(){
@@ -84,24 +94,27 @@ function update(){
   $('rows').textContent='Saisissez des paramètres valides.';return;
  }
  const hourCost=fixed/hours;let monthly=0,loss=0,impact=0;
- let rows='';
+ let rows='';const use=products.map(()=>0);
  for(const s of soins){
+  for(const [id,q] of s.recipes)use[id]+=q*s.volume;
   const productCost=s.recipes.reduce((acc,[id,q])=>acc+(products[id].price/products[id].pack)*q,0);
   const oldProductCost=s.recipes.reduce((acc,[id,q])=>acc+(initial[id].price/initial[id].pack)*q,0);
   const total=hourCost*s.minutes/60+productCost+s.extra;
   const revenue=s.price/(1+vat/100);const contribution=revenue-total;
   monthly+=contribution*s.volume;impact+=(productCost-oldProductCost)*s.volume;
   if(contribution<0)loss++;
-  rows+='<tr><td><strong>'+s.name+'</strong><small class="soft">'+s.volume+' soins/mois fictifs</small></td><td>'+EUR.format(s.price)+'</td><td>'+s.minutes+' min</td><td>'+EUR.format(productCost)+'</td><td>'+EUR.format(total)+'</td><td><strong class="'+(contribution>=0?'pos':'neg')+'">'+EUR.format(contribution)+'</strong><span class="'+(contribution>=0?'ok':'risk')+'">'+(contribution>=0?'Estimation positive':'Sous coût estimé')+'</span></td></tr>';
+  rows+='<tr><td><strong>'+s.name+'</strong><small class="soft">'+s.volume+' soins/mois fictifs</small></td><td>'+EUR.format(s.price)+'</td><td>'+s.minutes+' min</td><td>'+EUR.format(productCost)+'</td><td>'+EUR.format(total)+'</td><td><strong class="'+(contribution>=0?'pos':'neg')+'">'+EUR.format(contribution)+'</strong><span class="'+(contribution>=0?'ok':'risk')+'">'+(contribution>=0?'Estimation positive':'Sous coût estimé')+'</span></td><td>'+EUR.format(Math.ceil(total/(1-.2)*(1+vat/100)*100-1e-9)/100)+'</td></tr>';
  }
  $('hourly').textContent=EUR.format(hourCost);$('monthly').textContent=EUR.format(monthly);$('loss').textContent=loss;
  $('rows').innerHTML=rows;
+ const purchases=products.map((p,i)=>{const d=use[i],trigger=Math.max(p.threshold,d/30*p.lead),packs=(d>0||p.threshold>0)&&p.stock<=trigger?Math.ceil(Math.max(0,Math.max(p.threshold,d*(30+p.lead)/30)-p.stock)/p.pack-1e-12):0;return {name:p.name,packs,cost:packs*p.price};}).filter(x=>x.packs>0);
+ $('purchaseList').innerHTML=purchases.length?'<div class="alert">Budget indicatif : <strong>'+EUR.format(purchases.reduce((a,b)=>a+b.cost,0))+'</strong> · aucune commande</div>'+purchases.map(x=>'<div style="padding:10px 0;border-bottom:1px solid #e7eae5;display:flex;gap:10px;justify-content:space-between"><strong>'+x.name+'</strong><span>'+x.packs+' conditionnement(s) · '+EUR.format(x.cost)+'</span></div>').join(''):'Aucun achat suggéré avec les valeurs fictives actuelles.';
  for(const p of products){const dx=p.price-initial[p.id].price;const el=$('variation-'+p.id);if(el)el.textContent='Écart : '+(dx>0?'+':'')+EUR.format(dx)+' / conditionnement';}
  $('impact').textContent=impact===0?'Modifiez un prix fournisseur pour estimer son impact sur les soins.':'Différence mensuelle théorique sur les consommables, à volumes et dosages constants : '+(impact>0?'+':'')+EUR.format(impact)+'. Ce n’est pas une perte ou une économie effectivement constatée.';
 }
 for(const i of ['fixed','hours','vat'])$(i).addEventListener('input',update);
-$('reset').addEventListener('click',()=>{products=initial.map(x=>({...x}));$('fixed').value=5200;$('hours').value=150;$('vat').value=20;renderProductControls();update();});
-renderProductControls();update();
+$('reset').addEventListener('click',()=>{products=initial.map(x=>({...x}));soins.forEach((s,i)=>s.volume=initialVolumes[i]);$('fixed').value=5200;$('hours').value=150;$('vat').value=20;renderProductControls();renderActivity();update();});
+renderProductControls();renderActivity();update();
 })();
 </script>
 </body></html>
