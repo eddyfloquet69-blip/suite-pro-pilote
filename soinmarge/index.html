@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SoinMarge : démonstration fictive de suivi des coûts de revient, marges et consommables en institut de beauté. Sans connexion ni collecte de données.">
+<meta name="robots" content="noindex,follow">
+<title>SoinMarge — Démonstration pour les esthéticiennes</title>
+<style>
+:root{--ink:#263731;--muted:#829189;--accent:#316e59;--line:#e7eae5;--pale:#f8f9f6;--green:#e8f3eb;--rose:#fae8e3}
+*{box-sizing:border-box}html{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fbfaf6;line-height:1.5}
+body{margin:0}button,input{font:inherit}a{color:var(--accent)}
+header{border-bottom:1px solid var(--line);background:#fff}.wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 0;flex-wrap:wrap}.brand{font-size:24px;letter-spacing:-.065em;font-weight:830}.mark{background:#2b5849;border-radius:10px;color:#fff;padding:1px 8px;margin-right:8px;font-family:Georgia,serif;font-style:italic}.topnote{font-size:12px;color:#889990}
+main{padding:35px 0 55px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#52836e}h1{font-size:clamp(31px,4vw,47px);letter-spacing:-.06em;line-height:1.15;margin:10px 0}.intro{color:#71847a;max-width:800px}
+.pill{display:inline-block;font-size:11px;padding:5px 9px;background:#e9f0e8;color:#356b57;border-radius:20px;font-weight:720;margin:8px 0}
+.layout{display:grid;grid-template-columns:295px 1fr;gap:18px;margin-top:28px;align-items:start}.panel{border:1px solid var(--line);background:#fff;border-radius:16px;padding:22px;box-shadow:0 10px 30px #304b3808}
+.panel h2{font-size:17px;letter-spacing:-.03em;margin:0 0 10px}.panel p{font-size:12px;color:#8c9b91}.form{display:grid;gap:15px;margin:20px 0}.form label,.product-label{display:block;font-size:12px;font-weight:700;color:#667a6d}.form input,.product-label input{display:block;width:100%;border-radius:8px;border:1px solid #dce6dc;margin-top:6px;padding:10px 9px;background:white;color:var(--ink)}
+.input-note{font-size:11px;color:#88968a;margin-top:6px}.button{border:0;background:#326f58;color:#fff;border-radius:9px;padding:11px 16px;font-weight:750;cursor:pointer}.button.alt{background:#f0f4ee;color:#537862}.button:hover{filter:brightness(.96)}.buttons{display:flex;gap:8px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;min-height:126px}.metric b{font-size:25px;letter-spacing:-.045em;display:block}.metric small{font-size:11px;color:#8a9b8d}.metric span{font-weight:700;font-size:12px;color:#658071}
+.tablePanel{background:#fff;border-radius:15px;border:1px solid var(--line);overflow:hidden}.tHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:19px 19px 13px}.tHead h2{font-size:17px;margin:0}.tHead small{font-size:11px;color:#9aa69e}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:640px}td,th{text-align:left;padding:12px 13px;border-top:1px solid #eef1eb}th{font-size:11px;color:#90a094;background:#fbfcfa}td strong{font-size:12px}.soft{display:block;font-size:10px;color:#a5afa7}.pos{color:#39785a;font-weight:750}.neg{color:#af6657;font-weight:750}.risk{background:var(--rose);color:#985746;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:750}.ok{background:var(--green);color:#396e4f;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:750}.tableWrap{overflow-x:auto}
+.products{margin-top:16px}.productGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.prod{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.prod strong{display:block;font-size:12px}.prod small{display:block;color:#9aa89d;font-size:10px;margin-bottom:5px}.prod input{max-width:160px}.prod span{display:block;margin-top:7px;color:#698c74;font-size:11px;font-weight:700}
+.alert{margin:16px 0;padding:14px 16px;background:#f5f1e7;color:#786e5c;border-radius:10px;font-size:12px}.footer{border-top:1px solid var(--line);padding:22px 0;font-size:11px;color:#92a196}.footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.metrics{grid-template-columns:1fr}.productGrid{grid-template-columns:1fr}.panel{padding:18px}.topnote{width:100%}main{padding:24px 0 38px}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="brand"><span class="mark">s.</span>SoinMarge</div><div class="topnote">Prototype fictif · Aucun compte client · Aucun paiement</div></div></header>
+<main class="wrap">
+ <div class="eyebrow">Institut de beauté · coût des soins · consommables</div>
+ <h1>Chaque minute et chaque dose<br>comptent dans votre marge.</h1>
+ <p class="intro">Cette démonstration montre comment une hausse de coût fournisseur se répercute sur les soins. Modifiez les montants : le calcul est instantané et reste dans votre navigateur.</p>
+ <span class="pill">Données 100 % fictives — simulation, pas économie réalisée</span>
+ <div class="layout">
+ <aside class="panel"><h2>Votre institut fictif</h2><p>Les coûts mensuels de structure incluent les rémunérations. Ne les comptez pas deux fois.</p>
+ <div class="form">
+ <label>Charges fixes + rémunérations / mois (€)<input id="fixed" type="number" min="0" step="10" value="5200"></label>
+ <label>Heures de cabine vendables / mois<input id="hours" type="number" min="1" step="1" value="150"></label>
+ <label>TVA des prestations (%)<input id="vat" type="number" min="0" max="20" step="20" value="20"></label>
+ </div>
+ <div class="buttons"><button id="reset" class="button alt" type="button">Réinitialiser la démo</button></div>
+ <div class="alert"><strong>Important :</strong> c'est une prévisualisation du moteur. Elle ne synchronise ni Planity, ni la comptabilité, ni les fournisseurs. Aucune donnée saisie n'est transmise à un serveur.</div>
+ <a class="button" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="mailto:eddyfloquet69@gmail.com?subject=SoinMarge%20-%20Avis%20sur%20le%20prototype&body=Bonjour%2C%20je%20dirige%20un%20institut%20de%20beaut%C3%A9.%20Voici%20mon%20avis%20sur%20votre%20prototype%20%3A%20">Donner mon avis par email</a>
+ </aside>
+ <section>
+ <div class="metrics"><div class="metric"><small>Coût structure / h vendable</small><b id="hourly">—</b><span>Selon les heures déclarées</span></div><div class="metric"><small>Contribution mensuelle estimée</small><b id="monthly">—</b><span>Projection non encaissée</span></div><div class="metric"><small>Prestations sous le coût estimé</small><b id="loss">—</b><span>À vérifier avant décision</span></div></div>
+ <div class="tablePanel"><div class="tHead"><h2>Rentabilité estimée par soin</h2><small>Charges et consommables répartis</small></div><div class="tableWrap"><table><thead><tr><th>Prestation</th><th>Prix TTC</th><th>Temps total</th><th>Coût produits HT</th><th>Coût complet HT</th><th>Contribution HT</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+ <div class="panel products"><h2>Simulez une hausse de prix fournisseur</h2><p>Par exemple, faites passer le gel UV de 21 à 30 € par flacon. Les coûts des soins utilisant ce gel changent immédiatement.</p><div class="productGrid" id="productGrid"></div></div>
+ <div class="alert" id="impact" role="status" aria-live="polite">Modifiez un prix fournisseur pour estimer son impact sur les soins.</div>
+ </section></div>
+</main>
+<footer class="footer"><div class="wrap"><span>SoinMarge — étude de marché et démonstration, nom provisoire. Aucune promesse d'économies ou de ventes.</span><span>Application complète : accès et stockage distincts, non hébergée sur cette page.</span></div></footer>
+<script>
+(()=>{'use strict';
+const EUR=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
+const $=id=>document.getElementById(id);
+const initial=[
+{id:0,name:'Cire hypoallergénique',price:18,pack:800,unit:'g'},
+{id:1,name:'Crème soin visage',price:36,pack:250,unit:'ml'},
+{id:2,name:'Huile massage',price:25.5,pack:1000,unit:'ml'},
+{id:3,name:'Consommables jetables',price:12.5,pack:100,unit:'pièce'},
+{id:4,name:'Gel UV onglerie',price:21,pack:30,unit:'ml'}
+];
+const soins=[
+{name:'Épilation jambes complètes',price:34,minutes:40,extra:1,volume:45,recipes:[[0,65],[3,2]]},
+{name:'Soin visage éclat',price:69,minutes:70,extra:1.5,volume:28,recipes:[[1,11],[3,2]]},
+{name:'Massage relaxant',price:65,minutes:75,extra:1.2,volume:25,recipes:[[2,22],[3,1]]},
+{name:'Pose gel mains',price:49,minutes:85,extra:1.8,volume:32,recipes:[[4,2.3],[3,3]]}
+];
+let products=initial.map(x=>({...x}));
+function renderProductControls(){
+ $('productGrid').innerHTML=products.map(p=>'<label class="prod product-label"><strong>'+p.name+'</strong><small>Prix du conditionnement de '+p.pack+' '+p.unit+' (€ HT)</small><input type="number" data-id="'+p.id+'" min="0" max="10000" step="0.10" value="'+p.price+'" aria-label="Prix '+p.name+'"><span id="variation-'+p.id+'">Prix initial : '+EUR.format(initial[p.id].price)+'</span></label>').join('');
+ for(const input of document.querySelectorAll('input[data-id]')){
+  input.addEventListener('input',()=>{
+   const i=Number(input.dataset.id),v=Number(input.value);
+   products[i].price=Number.isFinite(v)&&v>=0?v:0;
+   update();
+  });
+ }
+}
+function update(){
+ const fixed=Number($('fixed').value),hours=Number($('hours').value),vat=Number($('vat').value);
+ if(!Number.isFinite(fixed)||fixed<0||!Number.isFinite(hours)||hours<=0||!Number.isFinite(vat)||!([0,20].includes(vat))){
+  $('hourly').textContent=$('monthly').textContent=$('loss').textContent='—';
+  $('rows').textContent='Saisissez des paramètres valides.';return;
+ }
+ const hourCost=fixed/hours;let monthly=0,loss=0,impact=0;
+ let rows='';
+ for(const s of soins){
+  const productCost=s.recipes.reduce((acc,[id,q])=>acc+(products[id].price/products[id].pack)*q,0);
+  const oldProductCost=s.recipes.reduce((acc,[id,q])=>acc+(initial[id].price/initial[id].pack)*q,0);
+  const total=hourCost*s.minutes/60+productCost+s.extra;
+  const revenue=s.price/(1+vat/100);const contribution=revenue-total;
+  monthly+=contribution*s.volume;impact+=(productCost-oldProductCost)*s.volume;
+  if(contribution<0)loss++;
+  rows+='<tr><td><strong>'+s.name+'</strong><small class="soft">'+s.volume+' soins/mois fictifs</small></td><td>'+EUR.format(s.price)+'</td><td>'+s.minutes+' min</td><td>'+EUR.format(productCost)+'</td><td>'+EUR.format(total)+'</td><td><strong class="'+(contribution>=0?'pos':'neg')+'">'+EUR.format(contribution)+'</strong><span class="'+(contribution>=0?'ok':'risk')+'">'+(contribution>=0?'Estimation positive':'Sous coût estimé')+'</span></td></tr>';
+ }
+ $('hourly').textContent=EUR.format(hourCost);$('monthly').textContent=EUR.format(monthly);$('loss').textContent=loss;
+ $('rows').innerHTML=rows;
+ for(const p of products){const dx=p.price-initial[p.id].price;const el=$('variation-'+p.id);if(el)el.textContent='Écart : '+(dx>0?'+':'')+EUR.format(dx)+' / conditionnement';}
+ $('impact').textContent=impact===0?'Modifiez un prix fournisseur pour estimer son impact sur les soins.':'Différence mensuelle théorique sur les consommables, à volumes et dosages constants : '+(impact>0?'+':'')+EUR.format(impact)+'. Ce n’est pas une perte ou une économie effectivement constatée.';
+}
+for(const i of ['fixed','hours','vat'])$(i).addEventListener('input',update);
+$('reset').addEventListener('click',()=>{products=initial.map(x=>({...x}));$('fixed').value=5200;$('hours').value=150;$('vat').value=20;renderProductControls();update();});
+renderProductControls();update();
+})();
+</script>
+</body></html>
